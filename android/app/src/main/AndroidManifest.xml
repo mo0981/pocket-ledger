@@ -128,15 +128,15 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
-    <!-- targetSdk 30+ 的包可见性：不声明就找不到系统语音识别 Activity，
-         RecognizerIntent 会直接抛 ActivityNotFoundException。 -->
+    <!-- targetSdk 30+ 的包可见性：不声明就找不到系统语音识别引擎/Activity。
+         两个 action 都要声明——SpeechRecognizer 绑定 RecognitionService，
+         别处若走 RecognizerIntent 则需要 RECOGNIZE_SPEECH。 -->
     <queries>
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
         <intent>
-            <action android:name="android.intent.action.GET_CONTENT" />
-            <data android:mimeType="*/*" />
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
     </queries>
 </manifest>

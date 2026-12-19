@@ -2004,7 +2004,13 @@ function setupVoice() {
       } catch (e) {
         // 插件明确失败就提示，不再回退网页识别——否则用户会连看两次失败
         const msg = (e && e.message) || '';
-        toast(/没有语音识别/.test(msg) ? '手机没装语音输入，改用打字吧' : '语音识别没成功，改用打字吧', true);
+        if (/NO_RECOGNIZER|没有语音识别/.test(msg)) {
+          toast('手机没装语音识别，装个百度输入法或讯飞输入法就能用', true);
+        } else if (/NO_PERMISSION/.test(msg)) {
+          toast('麦克风权限被拒绝', true);
+        } else {
+          toast('语音识别没成功，改用打字吧', true);
+        }
       } finally {
         busy = false; mic.classList.remove('on');
       }

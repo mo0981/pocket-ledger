@@ -1,4 +1,4 @@
-const CACHE = 'pocket-ledger-v23';
+const CACHE = 'pocket-ledger-v24';
 const ASSETS = [
   './',
   './index.html',
