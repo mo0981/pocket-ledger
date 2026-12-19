@@ -1969,8 +1969,50 @@ async function generateInsight() {
 /* ---------------- voice ---------------- */
 
 function setupVoice() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mic = $('#ai-mic');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  // 识别到文字后：填框 → 直接提交，让「说一句」真的等于「记一笔」
+  function submitVoiceText(txt) {
+    if (!txt || !txt.trim()) return;
+    $('#ai-input').value = txt;
+    syncGoState();
+    setTimeout(() => { if ($('#ai-input').value.trim()) handleAI(); }, 120);
+  }
+
+  // 原生 APK 优先走系统语音识别（RecognizerIntent）：国行一加等没 GMS，
+  // Web Speech API 连不上 Google 服务会报 network。系统识别走厂商/输入法，不依赖 GMS。
+  const cap = window.Capacitor;
+  const nativeSpeech = isNativeApp() && (() => {
+    try {
+      const p = typeof cap.registerPlugin === 'function'
+        ? cap.registerPlugin('Speech')
+        : (cap.Plugins && cap.Plugins.Speech);
+      return p && typeof p.listen === 'function' ? p : null;
+    } catch (e) { return null; }
+  })();
+
+  if (nativeSpeech) {
+    let busy = false;
+    mic.hidden = false;
+    mic.addEventListener('click', async () => {
+      if (busy) return;
+      busy = true; mic.classList.add('on');
+      try {
+        const r = await nativeSpeech.listen();
+        if (r && r.text) submitVoiceText(r.text);
+      } catch (e) {
+        // 插件明确失败就提示，不再回退网页识别——否则用户会连看两次失败
+        const msg = (e && e.message) || '';
+        toast(/没有语音识别/.test(msg) ? '手机没装语音输入，改用打字吧' : '语音识别没成功，改用打字吧', true);
+      } finally {
+        busy = false; mic.classList.remove('on');
+      }
+    });
+    return;
+  }
+
+  // 网页版 / 老 APK：没有系统语音插件，退回浏览器 Web Speech API
   if (!SR) { mic.hidden = true; return; }
   mic.hidden = false;
 
@@ -1987,15 +2029,7 @@ function setupVoice() {
       toast(e.error === 'not-allowed' ? '麦克风权限被拒绝' : '语音识别没成功，改用打字吧', true);
     };
     rec.onend = () => { listening = false; mic.classList.remove('on'); };
-    rec.onresult = e => {
-      const txt = e.results[0][0].transcript;
-      $('#ai-input').value = txt;
-      listening = false; mic.classList.remove('on');
-      syncGoState();
-      // 说话不是为了填输入框，是为了记这一笔：识别完直接提交，
-      // 让「说一句」真的等于「记一笔」，不用再补一下按钮
-      setTimeout(() => { if ($('#ai-input').value.trim()) handleAI(); }, 120);
-    };
+    rec.onresult = e => { submitVoiceText(e.results[0][0].transcript); listening = false; mic.classList.remove('on'); };
     try { rec.start(); } catch (err) { toast('语音启动失败', true); }
   });
 }

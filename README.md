@@ -96,9 +96,9 @@
 | 落地页（推荐） | https://pocket-ledger-apk.app.workbuddy.host/?sharecode=QASKTFVBJT | 国内访问快。安卓下 APK、iPhone 直接用网页版，中英介绍页一并提供 |
 | GitHub Releases | [Latest release](https://github.com/mo0981/pocket-ledger/releases/latest) | 海外用户、只要 APK 直链，或落地页打不开时备用 |
 
-两个渠道放的是**同一个包**：`xiaozhangben-v2.20.apk`，4,764,167 字节，MD5 `16ca211c43fd61f40d2fa20821f75954`。
+两个渠道放的是**同一个包**：`xiaozhangben-v2.21.apk`，4,765,807 字节，MD5 `718bf5ce642066743369e68d24637a69`。
 
-> v2.20 修复：补上麦克风权限声明，语音输入不再「授权失败」，系统「应用权限」里能看到麦克风开关。
+> v2.21 修复：语音改用 Android 系统语音输入（`RecognizerIntent`），不再依赖 Google 服务，国行一加/小米等机型可用；v2.20 已补麦克风权限声明。
 
 iPhone 不用装包：打开落地页 →「不装包，直接用网页版」→ Safari 分享 → 添加到主屏幕。
 

@@ -19,6 +19,7 @@ public class MainActivity extends BridgeActivity {
         // 自定义插件必须在 super.onCreate 之前注册，否则 WebView 启动时找不到它
         registerPlugin(AppIconPlugin.class);
         registerPlugin(UiPlugin.class);
+        registerPlugin(SpeechPlugin.class);
         super.onCreate(savedInstanceState);
 
         if (getBridge() == null || getBridge().getWebView() == null) return;
