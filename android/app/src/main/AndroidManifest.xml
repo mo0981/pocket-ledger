@@ -122,4 +122,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 语音输入：WebView 里 window.SpeechRecognition 请求麦克风时，
+         Capacitor 7 的 BridgeWebChromeClient 会据此弹运行时授权框。
+         不声明这两条，系统「应用权限」里连麦克风开关都不会出现。 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 </manifest>
